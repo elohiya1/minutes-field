@@ -1,5 +1,5 @@
-import { blockStints } from './plan'
-import type { Match, Player, Zone } from './types'
+import { blockStints } from './plan.js'
+import type { Match, Player, Zone } from './types.js'
 
 export interface PlayerSeason {
   playerId: string

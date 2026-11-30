@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Create (or reconnect to) the Postgres database on AWS RDS.
 #
-#   bash infra/rds-setup.sh
+#   bash infra/rds-setup.sh                        allow your current IP
+#   bash infra/rds-setup.sh --allow-any-address    also allow hosts like Vercel
+#   bash infra/rds-setup.sh --close-any-address    undo that
 #
 # THIS CREATES BILLABLE AWS RESOURCES. Run it only when your team is ready, and see
 # the README for how to delete them. Running it again just allows your current IP.
@@ -10,6 +12,11 @@ set -euo pipefail
 REGION="${AWS_REGION:-us-east-1}"
 DB_ID="${DB_ID:-minutes-field-db}"
 SG_NAME="${DB_ID}-access"
+ANY="${1:-}"
+case "$ANY" in
+  '' | --allow-any-address | --close-any-address) ;;
+  *) echo "Unknown option: $ANY"; exit 1 ;;
+esac
 cd "$(dirname "$0")/.."
 
 aws_() { aws --region "$REGION" --output text "$@"; }
@@ -26,7 +33,11 @@ echo "AWS account : $ACCOUNT"
 echo "Region      : $REGION"
 echo "Database    : $DB_ID ($([ "$EXISTS" = yes ] && echo 'already exists' || echo 'will be created'))"
 echo "Settings    : Postgres, db.t4g.micro, 20 GB encrypted, single zone"
-echo "Access      : port 5432 from $MY_IP only"
+case "$ANY" in
+  --allow-any-address) echo "Access      : port 5432 from ANY address (password and encryption still required)" ;;
+  --close-any-address) echo "Access      : port 5432 from $MY_IP; removing access from any address" ;;
+  *) echo "Access      : adds $MY_IP to port 5432" ;;
+esac
 echo
 read -r -p "RDS can cost money. Type 'yes' to continue: " answer
 [ "$answer" = "yes" ] || { echo "Nothing changed."; exit 1; }
@@ -50,6 +61,16 @@ fi
 if ! out=$(aws_ ec2 authorize-security-group-ingress --group-id "$SG" \
   --protocol tcp --port 5432 --cidr "$MY_IP/32" 2>&1); then
   grep -q 'InvalidPermission.Duplicate' <<<"$out" || { echo "$out"; exit 1; }
+fi
+
+if [ "$ANY" = --allow-any-address ]; then
+  if ! out=$(aws_ ec2 authorize-security-group-ingress --group-id "$SG" \
+    --protocol tcp --port 5432 --cidr 0.0.0.0/0 2>&1); then
+    grep -q 'InvalidPermission.Duplicate' <<<"$out" || { echo "$out"; exit 1; }
+  fi
+elif [ "$ANY" = --close-any-address ]; then
+  aws_ ec2 revoke-security-group-ingress --group-id "$SG" \
+    --protocol tcp --port 5432 --cidr 0.0.0.0/0 >/dev/null
 fi
 
 if [ "$EXISTS" = no ]; then

@@ -6,9 +6,9 @@
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { sampleSeason } from '../shared/seed'
-import { databaseUrl, isLocalDatabase, pool, transaction } from './db'
-import { insertMatch, insertPlayer, insertTeam } from './repo'
+import { sampleSeason } from '../shared/seed.js'
+import { databaseUrl, isLocalDatabase, pool, transaction } from './db.js'
+import { insertMatch, insertPlayer, insertTeam } from './repo.js'
 
 const reset = process.argv.includes('--reset')
 const forceRemote = process.argv.includes('--force-remote')

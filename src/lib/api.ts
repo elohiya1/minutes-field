@@ -27,6 +27,7 @@ export const storage = {
   },
 }
 
+export const hasPasscode = () => Boolean(storage.get(PASSCODE_KEY))
 export const setPasscode = (value: string) => storage.set(PASSCODE_KEY, value)
 
 export async function api<T>(method: string, url: string, body?: unknown): Promise<T> {

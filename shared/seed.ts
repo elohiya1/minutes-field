@@ -2,10 +2,10 @@
  * The pre-loaded sample season. Northside FC's names, dates and per-game minutes match
  * the Figma prototype; lineups are generated so those minutes add up exactly.
  */
-import { buildSlots } from './formations'
-import { createBlocks, fillFairly, placePlayer } from './plan'
-import { seasonMinutesMap, seasonStats } from './stats'
-import type { Block, Feeling, Lineup, Match, MatchStatus, Player, Team, TeamData } from './types'
+import { buildSlots } from './formations.js'
+import { createBlocks, fillFairly, placePlayer } from './plan.js'
+import { seasonMinutesMap, seasonStats } from './stats.js'
+import type { Block, Feeling, Lineup, Match, MatchStatus, Player, Team, TeamData } from './types.js'
 
 type Roster = [
   key: string,

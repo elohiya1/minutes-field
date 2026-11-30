@@ -1,4 +1,4 @@
-import type { Slot, Zone } from './types'
+import type { Slot, Zone } from './types.js'
 
 /**
  * Formations are written defense-midfield-attack and exclude the goalkeeper.

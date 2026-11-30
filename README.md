@@ -87,6 +87,33 @@ aws rds wait db-instance-deleted --db-instance-identifier minutes-field-db
 aws ec2 delete-security-group --group-name minutes-field-db-access
 ```
 
+## Put it online with Vercel
+
+The website and API deploy together; `vercel.json` sets this up. The database stays on RDS.
+
+1. **Let Vercel reach the database.** Vercel's addresses change, so on its free plan the
+   database has to accept connections from any address. The long database password and the
+   encrypted connection still protect it. **Keep only made-up players in an open database.**
+   Check that your AWS account's rules allow this.
+   ```bash
+   bash infra/rds-setup.sh --allow-any-address
+   ```
+2. **Add these in Vercel** → project → Settings → Environment Variables (Production):
+
+   | Name | Value |
+   | --- | --- |
+   | `DATABASE_URL` | the line from `.env` |
+   | `DATABASE_CA` | the text of Amazon's certificate bundle for your region: [us-east-1](https://truststore.pki.rds.amazonaws.com/us-east-1/us-east-1-bundle.pem) |
+   | `APP_PASSCODE` | a long passphrase to share with your team |
+
+3. **Deploy:** push to `main` (if the project is connected to GitHub) or run `npx vercel --prod`.
+
+The hosted app refuses to show data until `APP_PASSCODE` is set. Everyone shares one
+database, so a teammate's changes are visible to all.
+
+To close the database again: `bash infra/rds-setup.sh --close-any-address`.
+The hosted app stops loading until you reopen it.
+
 ## Game day
 
 The app saves to the database as you go, so **the iPad needs a connection to the server**.
@@ -94,16 +121,10 @@ If it drops, the header shows "Offline: not saved yet, retrying" and the app sen
 changes when the connection returns. Keep the page open until it says **Saved**:
 reloading while offline loses unsaved changes, and the page cannot load without the server.
 
-For the sideline, either bring a laptop running the app with a hotspot, or host the server
-online:
-
-```bash
-npm run build
-APP_PASSCODE='a long passphrase' npm start   # serves the app and API on port 3001
-```
-
-A hosted copy needs HTTPS (from the host) and `APP_PASSCODE`, because it holds names and
-photos of minors. HTTPS also lets the app keep the iPad screen awake during a match.
+For the sideline, use the hosted copy over mobile data, or bring a laptop running the app
+with a hotspot. The hosted copy uses HTTPS, which also lets the app keep the iPad screen
+awake during a match. Before storing real names or photos of minors, restrict database
+access instead of leaving it open to any address.
 
 ## Tests
 
@@ -118,6 +139,7 @@ npm run test:e2e       # every requirement in a real browser, on a separate test
 ```
 shared/   game rules used by both sides: formations, drops, minutes, reflow, sample season
 server/   API, validation, SQL, database schema
+api/      entry point for the API on Vercel
 src/      React screens and components
 e2e/      browser tests          tests/  rule tests
 infra/    AWS RDS setup          design/ Figma exports the app follows

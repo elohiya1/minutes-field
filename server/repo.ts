@@ -1,7 +1,7 @@
 /** All SQL lives here. Every query is parameterised. */
 import type pg from 'pg'
-import type { Block, Match, MatchEvent, Player, Team, TeamData } from '../shared/types'
-import { pool, transaction } from './db'
+import type { Block, Match, MatchEvent, Player, Team, TeamData } from '../shared/types.js'
+import { pool, transaction } from './db.js'
 
 type Db = pg.Pool | pg.PoolClient
 

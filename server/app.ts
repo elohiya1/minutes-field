@@ -2,13 +2,17 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import express, { type ErrorRequestHandler } from 'express'
-import { pool, transaction } from './db'
-import * as repo from './repo'
-import * as validate from './validate'
+import { pool, transaction } from './db.js'
+import * as repo from './repo.js'
+import * as validate from './validate.js'
 
 const digest = (s: string) => createHash('sha256').update(s).digest()
 
-export function createApp({ passcode = process.env.APP_PASSCODE ?? '' } = {}) {
+export function createApp({
+  passcode = process.env.APP_PASSCODE ?? '',
+  /** A copy on the internet must never serve team data without a passcode. */
+  requirePasscode = Boolean(process.env.VERCEL),
+} = {}) {
   const app = express()
   app.disable('x-powered-by')
   app.use(express.json({ limit: '2mb' }))
@@ -18,9 +22,12 @@ export function createApp({ passcode = process.env.APP_PASSCODE ?? '' } = {}) {
     res.json({ ok: true })
   })
 
-  // Optional shared passcode. Set APP_PASSCODE before putting the app on the internet.
+  // Shared passcode: optional on your own computer, required once hosted.
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store')
+    if (requirePasscode && !passcode) {
+      return void res.status(503).json({ error: 'The server needs APP_PASSCODE to be set.' })
+    }
     if (!passcode || timingSafeEqual(digest(req.get('x-passcode') ?? ''), digest(passcode))) {
       return next()
     }

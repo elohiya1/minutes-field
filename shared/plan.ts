@@ -9,8 +9,8 @@ import {
   KEEPER_SLOT_ID,
   positionZone,
   zoneForX,
-} from './formations'
-import type { Block, EventType, Lineup, Match, MatchEvent, Player, Slot, Zone } from './types'
+} from './formations.js'
+import type { Block, EventType, Lineup, Match, MatchEvent, Player, Slot, Zone } from './types.js'
 
 export const emptyBlock = (formation: string): Block => ({
   formation,

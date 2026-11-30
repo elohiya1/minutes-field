@@ -14,7 +14,7 @@ import {
 } from 'react'
 import { seasonMinutesMap, seasonStats, type PlayerSeason } from '../../shared/stats'
 import type { Match, Player, Team, TeamData } from '../../shared/types'
-import { api, ApiError, setPasscode, storage } from './api'
+import { api, ApiError, hasPasscode, setPasscode, storage } from './api'
 
 const TEAM_KEY = 'minutes-field.team'
 
@@ -289,7 +289,9 @@ function PasscodeScreen({ onSubmit }: { onSubmit: (code: string) => void }) {
   const [code, setCode] = useState('')
   return (
     <main className="splash">
-      <h1>Coach passcode</h1>
+      <h1>Hello world</h1>
+      <p>Enter the coach passcode to open your team.</p>
+      {hasPasscode() && <p role="alert">That passcode didn’t work. Try again.</p>}
       <form
         onSubmit={(event) => {
           event.preventDefault()

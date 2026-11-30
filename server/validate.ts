@@ -1,6 +1,6 @@
 /** Hand-written checks for everything the API accepts. */
-import { POSITIONS } from '../shared/formations'
-import type { Block, Match, Player, Team } from '../shared/types'
+import { POSITIONS } from '../shared/formations.js'
+import type { Block, Match, Player, Team } from '../shared/types.js'
 
 export class Invalid extends Error {}
 

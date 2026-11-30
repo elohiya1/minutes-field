@@ -1,0 +1,12 @@
+# Keeps secrets and files the website doesn't need out of command-line deploys.
+.env
+.env.*
+.vercel
+infra
+design
+e2e
+tests
+test-results
+playwright-report
+dist
+node_modules
