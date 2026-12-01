@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { go, useRoute } from "./lib/router";
 import { StoreProvider, useStore } from "./lib/store";
+import { Tutorial, hasSeenTutorial } from "./components/Tutorial";
 import { ToastView } from "./components/Ui";
 import { Home } from "./screens/Home";
 import { Live } from "./screens/Live";
@@ -21,11 +23,13 @@ function Screen() {
   const [page = "home", id, extra] = useRoute();
   const { data, teams, roster, selectTeam } = useStore();
   const { team } = data;
+  const [tutorial, setTutorial] = useState(() => !hasSeenTutorial());
 
   if (page === "live") return <Live key={id} matchId={id} />;
 
   return (
     <>
+      {tutorial && <Tutorial onClose={() => setTutorial(false)} />}
       <header className="topbar no-print">
         <button type="button" className="brand" onClick={() => go("home")}>
           <span className="logo">MF</span>
@@ -84,6 +88,9 @@ function Screen() {
       </main>
       <footer className="footer no-print">
         <span>{team.name}</span>
+        <button type="button" className="footer-link" onClick={() => setTutorial(true)}>
+          Tutorial
+        </button>
         <a href="#/style">Style guide</a>
         <span>Minutes Field / Coaching workspace</span>
       </footer>

@@ -5,12 +5,13 @@ import { TEST_DATABASE_URL } from './env'
 
 const errors: string[] = []
 
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
   execFileSync('npx', ['tsx', 'server/setup.ts', '--reset'], {
     env: { ...process.env, DATABASE_URL: TEST_DATABASE_URL },
     stdio: 'pipe',
   })
   errors.length = 0
+  await page.addInitScript(() => localStorage.setItem('minutes-field.tutorial-seen', '1'))
   page.on('pageerror', (e) => errors.push(e.message))
 })
 

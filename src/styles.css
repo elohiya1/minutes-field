@@ -2114,3 +2114,32 @@ tbody tr:last-child > * {
 .avatar-initials {
   position: relative;
 }
+
+/* ---------- tutorial ---------- */
+.tutorial-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding-left: 22px;
+}
+.tutorial-steps li {
+  padding-left: 4px;
+}
+.tutorial-steps strong {
+  display: block;
+  color: var(--lime);
+}
+.tutorial-steps span {
+  color: var(--text);
+}
+.footer-link {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--lime);
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
