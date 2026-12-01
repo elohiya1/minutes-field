@@ -2133,13 +2133,3 @@ tbody tr:last-child > * {
 .tutorial-steps span {
   color: var(--text);
 }
-.footer-link {
-  min-height: 44px;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--lime);
-  font: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}

@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { useState } from "react";
 import { go, useRoute } from "./lib/router";
 import { StoreProvider, useStore } from "./lib/store";
@@ -46,6 +47,14 @@ function Screen() {
             </a>
           ))}
         </nav>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="How to use Minutes Field"
+          onClick={() => setTutorial(true)}
+        >
+          <Info aria-hidden />
+        </button>
       </header>
       {page !== "style" && (
         <div className="team-bar">
@@ -88,9 +97,6 @@ function Screen() {
       </main>
       <footer className="footer no-print">
         <span>{team.name}</span>
-        <button type="button" className="footer-link" onClick={() => setTutorial(true)}>
-          Tutorial
-        </button>
         <a href="#/style">Style guide</a>
         <span>Minutes Field / Coaching workspace</span>
       </footer>
