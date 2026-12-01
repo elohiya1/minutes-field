@@ -3,12 +3,27 @@ import type { Player, Zone } from '../../shared/types'
 import { ZONE_LABEL, ZONES } from '../../shared/types'
 import { initials } from '../lib/format'
 
+/** Stable per-player hue so default avatars are distinct but consistent. */
+function hueFor(id: string) {
+  let h = 0
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 360
+  return h
+}
+
 export function Avatar({ player }: { player: Player }) {
   return player.photo ? (
     <img className="avatar" src={player.photo} alt="" draggable={false} />
   ) : (
-    <span className="avatar" aria-hidden="true">
-      {initials(player.name)}
+    <span
+      className="avatar avatar-default"
+      aria-hidden="true"
+      style={{ background: `hsl(${hueFor(player.id)} 45% 28%)` }}
+    >
+      <svg viewBox="0 0 40 40" className="avatar-figure">
+        <circle cx="20" cy="15" r="7" />
+        <path d="M6 40c0-9 6-14 14-14s14 5 14 14z" />
+      </svg>
+      <span className="avatar-initials">{initials(player.name)}</span>
     </span>
   )
 }
