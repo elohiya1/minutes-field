@@ -5,8 +5,8 @@ import { pool, transaction } from './db.js'
 
 type Db = pg.Pool | pg.PoolClient
 
-export class Conflict extends Error {}
-export class NotFound extends Error {}
+import { Conflict, NotFound } from './errors.js'
+export { Conflict, NotFound }
 
 const toTeam = (r: any): Team => ({
   id: r.id,

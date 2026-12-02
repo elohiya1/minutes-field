@@ -2,8 +2,8 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import express, { type ErrorRequestHandler } from 'express'
-import { pool, transaction } from './db.js'
-import * as repo from './repo.js'
+import * as store from './store.js'
+import { Conflict, NotFound } from './errors.js'
 import * as validate from './validate.js'
 
 const digest = (s: string) => createHash('sha256').update(s).digest()
@@ -18,7 +18,7 @@ export function createApp({
   app.use(express.json({ limit: '2mb' }))
 
   app.get('/api/health', async (_req, res) => {
-    await pool.query('SELECT 1')
+    await store.health()
     res.json({ ok: true })
   })
 
@@ -35,47 +35,47 @@ export function createApp({
   })
 
   app.get('/api/teams', async (_req, res) => {
-    res.json(await repo.listTeams())
+    res.json(await store.listTeams())
   })
 
   app.get('/api/teams/:id', async (req, res) => {
-    res.json(await repo.getTeamData(req.params.id))
+    res.json(await store.getTeamData(req.params.id))
   })
 
   app.put('/api/teams/:id', async (req, res) => {
     const team = validate.team(req.body?.team)
     if (team.id !== req.params.id) throw new validate.Invalid('Team id does not match')
     const matches = Array.isArray(req.body.matches) ? req.body.matches.map(validate.match) : []
-    await repo.saveTeam(team, matches)
-    res.json(await repo.getTeamData(team.id))
+    await store.saveTeam(team, matches)
+    res.json(await store.getTeamData(team.id))
   })
 
   app.post('/api/players', async (req, res) => {
-    await repo.insertPlayer(pool, validate.player(req.body))
+    await store.insertPlayer(validate.player(req.body))
     res.status(201).json({ ok: true })
   })
 
   app.put('/api/players', async (req, res) => {
     if (!Array.isArray(req.body)) throw new validate.Invalid('Expected a list of players')
-    await repo.updatePlayers(req.body.map(validate.player))
+    await store.updatePlayers(req.body.map(validate.player))
     res.json({ ok: true })
   })
 
   app.delete('/api/players/:id', async (req, res) => {
-    await repo.archivePlayer(req.params.id)
+    await store.archivePlayer(req.params.id)
     res.json({ ok: true })
   })
 
   app.post('/api/matches', async (req, res) => {
     const match = validate.match(req.body)
-    await transaction((db) => repo.insertMatch(db, { ...match, version: 1 }))
+    await store.insertMatch({ ...match, version: 1 })
     res.status(201).json({ version: 1 })
   })
 
   app.put('/api/matches/:id', async (req, res) => {
     const match = validate.match(req.body)
     if (match.id !== req.params.id) throw new validate.Invalid('Match id does not match')
-    const version = await transaction((db) => repo.saveMatch(db, match))
+    const version = await store.saveMatch(match)
     res.json({ version })
   })
 
@@ -88,8 +88,8 @@ export function createApp({
 
   const onError: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof validate.Invalid) return void res.status(400).json({ error: error.message })
-    if (error instanceof repo.NotFound) return void res.status(404).json({ error: error.message })
-    if (error instanceof repo.Conflict) return void res.status(409).json({ error: error.message })
+    if (error instanceof NotFound) return void res.status(404).json({ error: error.message })
+    if (error instanceof Conflict) return void res.status(409).json({ error: error.message })
     if (error.code === '23505') {
       const message = String(error.constraint).includes('number')
         ? 'Another player already has that shirt number.'
